@@ -1,0 +1,25 @@
+name: AuditShield CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract app
+        run: unzip -q AuditShield-deploy-ready.zip
+      - name: Install dependencies
+        working-directory: auditshield
+        run: npm install --no-audit --no-fund
+      - name: Build web app
+        working-directory: auditshield
+        run: npm run build
+      - name: Check Electron main process
+        working-directory: auditshield
+        run: node --check electron/main.cjs
